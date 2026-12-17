@@ -43,7 +43,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '斯和大陸',
     campaignLabel: '第一章・第一戰役',
     subtitle: '王國核心半島與西部平原・斯和防線',
-    mapImage: '/src/assets/images/map_shihe_continent_1797429924024.jpg',
+    mapImage: './src/assets/images/map_shihe_continent_1797429924024.jpg',
     description:
       '第一戰役從斯和市正式展開！正義軍團逐一解放斯和半島與西部平原的九大城鎮，每個地區只需激戰一次即可推進，並可招募蕾娜、Derek、ZZZ 與平行宇宙的七夜！',
     features: [
@@ -70,7 +70,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '費雪大陸',
     campaignLabel: '第一章・第二戰役',
     subtitle: '共濟會軍工樞紐與天際監視神殿',
-    mapImage: '/src/assets/images/map_fisher_continent_1797433614573.jpg',
+    mapImage: './src/assets/images/map_fisher_continent_1797433614573.jpg',
     description:
       '完成斯和戰役後，正義軍團登陸第二戰役「費雪大陸」！依序突破費雪市、上冶村、森田村、大田町與天童町，招募 LBY、WF 與巨人村長陳陳，擊破「共濟會之眼」！',
     features: [
@@ -93,7 +93,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '格魯卡大陸',
     campaignLabel: '第一章・第三戰役',
     subtitle: '共濟會最終秘境・怨念迷宮戰場',
-    mapImage: '/src/assets/images/map_gluka_continent_1797429923768.jpg',
+    mapImage: './src/assets/images/map_gluka_continent_1797429923768.jpg',
     description:
       '第三戰役！踏入星良町、安住市與平松町，集結安住老人 Liuuuu、Omg 與格魯卡之神南辰，迎戰因面試失敗而魔化的 Boss「黑化版Wujim」！解放後開啟第四戰役「維爾多府」！',
     features: [
@@ -116,7 +116,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '維爾多府',
     campaignLabel: '第一章・第四戰役',
     subtitle: '共濟會中樞要塞・異化鐵道防線',
-    mapImage: '/src/assets/images/map_verdo_continent_1797438989038.jpg',
+    mapImage: './src/assets/images/map_verdo_continent_1797438989038.jpg',
     description:
       '第四戰役「維爾多府」全面開戰！自維爾多市起之前登場過的所有敵人血量 x2、攻擊力 x1.5！通關維爾多市即可將出戰隊伍上限增為 7 人，突破羽青市獲得 5★「台大火箭」，並在北維爾多市迎戰本關限定 Boss「異化的湯瑪斯」！',
     features: [
@@ -140,7 +140,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '南平縣',
     campaignLabel: '第一章・第五戰役（第一章最終戰役）',
     subtitle: '共濟會火山總壇・第一章最終決戰',
-    mapImage: '/src/assets/images/map_nanping_continent_1797440857148.jpg',
+    mapImage: './src/assets/images/map_nanping_continent_1797440857148.jpg',
     description:
       '第一章最終戰役「南平縣」震撼開戰！從新平村起先前登場過的所有敵人血量 x4、攻擊力 x3！解放新平村立即招募 6★「阿莊」，直搗大屯火山擊敗第一章最終 Boss「英國佬」，即可開啟第二章「原南府」！',
     features: [
@@ -164,7 +164,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '原南府',
     campaignLabel: '第二章・第六戰役（第二章開端）',
     subtitle: '共濟會新生實驗體・原南古都與競技場',
-    mapImage: '/src/assets/images/map_yuannan_continent_1797495644242.jpg',
+    mapImage: './src/assets/images/map_yuannan_continent_1797495644242.jpg',
     description:
       '第二章正式開幕！從南和市起先前所有敵人血量 x5、攻擊力 x4！解放南和市可招募 4★「明天見Forever」，攻克原南市迎回原南土地公「麵包」，通關原南競技場「原南之龍」後更能解放英雄 Lv.30 等級上限並開啟「久互縣」！',
     features: [
@@ -187,7 +187,7 @@ export const CONTINENTS: Record<ContinentId, ContinentDef> = {
     name: '久互縣',
     campaignLabel: '第二章・第七戰役（鐵人塔攻防戰）',
     subtitle: '共濟會鐵人塔實驗區・久互群村與馬森市決戰',
-    mapImage: '/src/assets/images/title_key_art_1797429922369.jpg',
+    mapImage: './src/assets/images/title_key_art_1797429922369.jpg',
     description:
       '第七戰役「久互縣」登場！共濟會在久互縣興建了威懾整座大陸的「鐵人塔」！此前敵軍血量 x6、攻擊力 x5，並迎來共濟會巨人、蜥蜴人實習生、5G 訊號塔步行者與反傷稻草人等怪異強敵；解放萊留町招募 5★「大部分都沒有」，最終於馬森市決戰 99999 HP「進擊的英國佬」！',
     features: [

@@ -34,7 +34,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     <main className="relative min-h-screen w-full overflow-hidden bg-slate-950 flex flex-col justify-between select-none">
       {/* Illustrated Key-Art Backdrop */}
       <img
-        src="/src/assets/images/title_key_art_1797429922369.jpg"
+        src="./src/assets/images/title_key_art_1797429922369.jpg"
         alt="斯和大陸與格魯卡大陸奇幻王國遠景"
         referrerPolicy="no-referrer"
         className="absolute inset-0 h-full w-full object-cover object-center"
