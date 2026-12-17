@@ -1,4 +1,21 @@
-type BgmTheme = 'hub' | 'shihe_battle' | 'fisher_battle' | 'gluka_battle' | 'verdo_battle' | 'nanping_battle' | 'yuannan_battle' | 'jiuhu_battle';
+export type BgmTheme =
+  | 'hub'
+  | 'shihe_battle'
+  | 'fisher_battle'
+  | 'gluka_battle'
+  | 'verdo_battle'
+  | 'nanping_battle'
+  | 'yuannan_battle'
+  | 'jiuhu_battle'
+  | 'yutian_battle'
+  | 'suiyue_battle'
+  | 'sakuragaoka_battle'
+  | 'tanbetsu_battle'
+  | 'yaka_battle'
+  | 'god_phase3_battle'
+  | 'evil_room_battle'
+  | 'boss_battle'
+  | 'tense_encounter';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -29,6 +46,10 @@ class SoundEngine {
     } else if (this.currentTheme && this.bgmTimer === null) {
       this.startBgm(this.currentTheme);
     }
+  }
+
+  public getCurrentTheme(): BgmTheme | null {
+    return this.currentTheme;
   }
 
   public playTone(
@@ -98,6 +119,11 @@ class SoundEngine {
     });
   }
 
+  public playWarning(): void {
+    this.playTone(680, 0.09, 'sawtooth', 0.075, 520);
+    setTimeout(() => this.playTone(760, 0.11, 'sawtooth', 0.075, 580), 110);
+  }
+
   public startBgm(theme: BgmTheme): void {
     this.currentTheme = theme;
     if (!this.bgmEnabled) return;
@@ -115,21 +141,46 @@ class SoundEngine {
       nanping_battle: [261.63, 311.13, 392, 466.16, 523.25, 466.16, 392, 311.13],
       yuannan_battle: [329.63, 415.3, 493.88, 659.25, 587.33, 493.88, 415.3, 329.63],
       jiuhu_battle: [277.18, 329.63, 415.3, 554.37, 493.88, 415.3, 369.99, 277.18],
+      yutian_battle: [293.66, 369.99, 440, 587.33, 523.25, 440, 392, 293.66],
+      suiyue_battle: [246.94, 329.63, 392, 493.88, 440, 392, 329.63, 293.66],
+      sakuragaoka_battle: [293.66, 349.23, 440, 523.25, 587.33, 523.25, 440, 329.63],
+      tanbetsu_battle: [261.63, 311.13, 392, 523.25, 466.16, 392, 349.23, 277.18],
+      yaka_battle: [233.08, 293.66, 392, 523.25, 466.16, 392, 311.13, 261.63],
+      god_phase3_battle: [329.63, 392, 493.88, 659.25, 587.33, 493.88, 659.25, 783.99],
+      evil_room_battle: [196, 220, 277.18, 261.63, 233.08, 196, 293.66, 185],
+      boss_battle: [220, 261.63, 311.13, 349.23, 329.63, 293.66, 233.08, 196],
+      tense_encounter: [246.94, 261.63, 369.99, 261.63, 233.08, 246.94, 349.23, 220],
     };
 
     const seq = melodies[theme];
     const tempoMs =
-      theme === 'hub'
-        ? 520
-        : theme === 'jiuhu_battle'
-          ? 265
-          : theme === 'nanping_battle'
-            ? 285
-            : theme === 'yuannan_battle'
-              ? 275
-              : theme === 'verdo_battle'
-                ? 300
-                : 340;
+      theme === 'god_phase3_battle'
+        ? 155
+        : theme === 'tense_encounter'
+          ? 175
+          : theme === 'evil_room_battle'
+            ? 195
+            : theme === 'boss_battle'
+              ? 215
+              : theme === 'hub'
+                ? 520
+                : theme === 'yaka_battle'
+                  ? 230
+                  : theme === 'tanbetsu_battle'
+                    ? 240
+                    : theme === 'sakuragaoka_battle' || theme === 'suiyue_battle'
+                      ? 250
+                      : theme === 'yutian_battle'
+                        ? 255
+                        : theme === 'jiuhu_battle'
+                          ? 265
+                          : theme === 'nanping_battle'
+                            ? 285
+                            : theme === 'yuannan_battle'
+                              ? 275
+                              : theme === 'verdo_battle'
+                                ? 300
+                                : 340;
     this.step = 0;
 
     this.bgmTimer = window.setInterval(() => {
@@ -141,15 +192,29 @@ class SoundEngine {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type =
-          theme === 'gluka_battle' ||
-          theme === 'verdo_battle' ||
-          theme === 'nanping_battle' ||
-          theme === 'yuannan_battle' ||
-          theme === 'jiuhu_battle'
-            ? 'sine'
-            : 'triangle';
+          theme === 'tense_encounter' ||
+          theme === 'boss_battle' ||
+          theme === 'evil_room_battle' ||
+          theme === 'god_phase3_battle'
+            ? 'sawtooth'
+            : theme === 'gluka_battle' ||
+                theme === 'verdo_battle' ||
+                theme === 'nanping_battle' ||
+                theme === 'yuannan_battle' ||
+                theme === 'jiuhu_battle' ||
+                theme === 'yutian_battle' ||
+                theme === 'suiyue_battle' ||
+                theme === 'sakuragaoka_battle'
+              ? 'sine'
+              : 'triangle';
+        const peakVol =
+          theme === 'god_phase3_battle' || theme === 'tense_encounter'
+            ? 0.026
+            : theme === 'boss_battle' || theme === 'evil_room_battle'
+              ? 0.024
+              : 0.022;
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.022, now);
+        gain.gain.setValueAtTime(peakVol, now);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + tempoMs / 1000);
         osc.connect(gain);
         gain.connect(this.ctx.destination);

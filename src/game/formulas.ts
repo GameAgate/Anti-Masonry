@@ -1,4 +1,5 @@
 import {
+  BattleSpeed,
   ContinentId,
   EnemyDef,
   HeroBaseStats,
@@ -12,16 +13,47 @@ import {
   SaveData,
   StageDef,
   StageReward,
+  VaultDifficulty,
 } from '../types/game';
 import { HEROES, HERO_MAP } from '../data/heroes';
-import { REGION_MAP, REGIONS, STAGE_MAP, STAGES } from '../data/world';
+import { getStageById, REGION_MAP, REGIONS, SPECIAL_STAGES, STAGE_MAP, STAGES, VAULT_STAGES } from '../data/world';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 10;
 export const BASE_MAX_HERO_LEVEL = 20;
 export const EXPANDED_MAX_HERO_LEVEL = 30;
+export const EXPANDED_MAX_HERO_LEVEL_40 = 40;
+export const EXPANDED_MAX_HERO_LEVEL_50 = 50;
+export const EXPANDED_MAX_TEAM_SIZE_10 = 10;
 export const MAX_HERO_LEVEL = BASE_MAX_HERO_LEVEL;
+export const BASE_ENERGY_CAP_LEVEL = 10;
+export const EXPANDED_ENERGY_CAP_LEVEL = 20;
+export const DAILY_FARM_LIMIT = 3;
+export const DAILY_FARM_STAGE_ID = 'vault-easy';
 export const MAX_HERO_STARS = 5;
 export const MAX_HERO_SKILL_LEVEL = 10;
+
+export const SPEED_UNLOCK_COSTS: Record<
+  2 | 3 | 4,
+  { gold: number; exp: number; materials: number }
+> = {
+  2: { gold: 1000, exp: 1000, materials: 0 },
+  3: { gold: 100000, exp: 100000, materials: 0 },
+  4: { gold: 500000, exp: 400000, materials: 6000 },
+};
+
+export function getLocalDateKey(now = Date.now()): string {
+  const d = new Date(now);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function canHeroUpgrade(heroOrId: HeroDef | string | undefined): boolean {
+  const def = typeof heroOrId === 'string' ? HERO_MAP[heroOrId] : heroOrId;
+  if (!def) return true;
+  return def.canUpgrade !== false;
+}
 
 export const POTION_DEFS: PotionDef[] = [
   {
@@ -91,39 +123,190 @@ const GLUKA_REGION_IDS = REGIONS.filter((r) => r.continent === 'gluka').map((r) 
 const VERDO_REGION_IDS = REGIONS.filter((r) => r.continent === 'verdo').map((r) => r.id);
 const NANPING_REGION_IDS = REGIONS.filter((r) => r.continent === 'nanping').map((r) => r.id);
 const YUANNAN_REGION_IDS = REGIONS.filter((r) => r.continent === 'yuannan').map((r) => r.id);
+const JIUHU_REGION_IDS = REGIONS.filter((r) => r.continent === 'jiuhu').map((r) => r.id);
+const YUTIAN_REGION_IDS = REGIONS.filter((r) => r.continent === 'yutian').map((r) => r.id);
+const SUIYUE_REGION_IDS = REGIONS.filter((r) => r.continent === 'suiyue').map((r) => r.id);
+const SAKURAGAOKA_REGION_IDS = REGIONS.filter((r) => r.continent === 'sakuragaoka').map((r) => r.id);
+const TANBETSU_REGION_IDS = REGIONS.filter((r) => r.continent === 'tanbetsu').map((r) => r.id);
+const YAKA_REGION_IDS = REGIONS.filter((r) => r.continent === 'yaka').map((r) => r.id);
 
 export function isLevel30UnlockedForProgress(
   clearedStages: SaveData['clearedStages'],
   liberatedRegions: string[],
 ): boolean {
-  return liberatedRegions.includes('reg_yuannan_6') || Boolean(clearedStages['yuannan-6']);
+  return (
+    liberatedRegions.includes('reg_yuannan_6') ||
+    Boolean(clearedStages['yuannan-6']) ||
+    isLevel40UnlockedForProgress(clearedStages, liberatedRegions)
+  );
+}
+
+export function isLevel40UnlockedForProgress(
+  clearedStages: SaveData['clearedStages'],
+  liberatedRegions: string[],
+): boolean {
+  return (
+    liberatedRegions.includes('reg_yutian_3') ||
+    Boolean(clearedStages['yutian-3']) ||
+    isLevel50UnlockedForProgress(clearedStages, liberatedRegions)
+  );
+}
+
+export function isLevel50UnlockedForProgress(
+  clearedStages: SaveData['clearedStages'],
+  liberatedRegions: string[],
+): boolean {
+  return liberatedRegions.includes('reg_suiyue_6') || Boolean(clearedStages['suiyue-6']);
+}
+
+export function isEnergyCap20UnlockedForProgress(
+  clearedStages: SaveData['clearedStages'],
+  liberatedRegions: string[],
+): boolean {
+  return liberatedRegions.includes('reg_yutian_3') || Boolean(clearedStages['yutian-3']);
 }
 
 export function getMaxHeroLevel(save: SaveData): number {
   if (
     save.settings.debugMode ||
-    isLevel30UnlockedForProgress(save.clearedStages, save.liberatedRegions)
+    isLevel50UnlockedForProgress(save.clearedStages, save.liberatedRegions)
   ) {
+    return EXPANDED_MAX_HERO_LEVEL_50;
+  }
+  if (isLevel40UnlockedForProgress(save.clearedStages, save.liberatedRegions)) {
+    return EXPANDED_MAX_HERO_LEVEL_40;
+  }
+  if (isLevel30UnlockedForProgress(save.clearedStages, save.liberatedRegions)) {
     return EXPANDED_MAX_HERO_LEVEL;
   }
   return BASE_MAX_HERO_LEVEL;
 }
 
+export function getMaxEnergyCapLevel(save: SaveData): number {
+  if (
+    save.settings.debugMode ||
+    isEnergyCap20UnlockedForProgress(save.clearedStages, save.liberatedRegions)
+  ) {
+    return EXPANDED_ENERGY_CAP_LEVEL;
+  }
+  return BASE_ENERGY_CAP_LEVEL;
+}
+
+export function isSpecialStagesUnlocked(save: SaveData): boolean {
+  return (
+    save.settings.debugMode ||
+    save.liberatedRegions.includes('reg_shihe_9') ||
+    Boolean(save.clearedStages['shihe-9'])
+  );
+}
+
+export function isChapter3Unlocked(save: SaveData): boolean {
+  return (
+    save.settings.debugMode ||
+    save.suiyueUnlocked ||
+    save.liberatedRegions.includes('reg_yutian_6') ||
+    Boolean(save.clearedStages['yutian-6'])
+  );
+}
+
+export function isEvilRoomUnlocked(save: SaveData): boolean {
+  return (
+    save.settings.debugMode ||
+    Boolean(save.evilRoomUnlocked) ||
+    save.liberatedRegions.includes('reg_sakuragaoka_15') ||
+    Boolean(save.clearedStages['sakuragaoka-15'])
+  );
+}
+
+export function isTrueInfiniteUnlocked(save: SaveData): boolean {
+  return (
+    save.settings.debugMode ||
+    Boolean(save.trueInfiniteUnlocked) ||
+    Boolean(save.gameCompleted) ||
+    save.liberatedRegions.includes('reg_yaka_9') ||
+    Boolean(save.clearedStages['yaka-9'])
+  );
+}
+
+export function isGoldenFramesUnlocked(save: SaveData): boolean {
+  return (
+    save.settings.debugMode ||
+    Boolean(save.goldenFramesUnlocked) ||
+    Boolean(save.gameCompleted) ||
+    save.liberatedRegions.includes('reg_yaka_9') ||
+    Boolean(save.clearedStages['yaka-9'])
+  );
+}
+
+export function isVaultDifficultyClearedToday(
+  save: SaveData,
+  diff: VaultDifficulty,
+  now = Date.now(),
+): boolean {
+  const today = getLocalDateKey(now);
+  if (save.dailyVault?.date !== today) return false;
+  return Boolean(save.dailyVault[diff]);
+}
+
+export function getDailyVaultRemaining(save: SaveData, now = Date.now()): number {
+  const diffs: VaultDifficulty[] = ['easy', 'normal', 'hard'];
+  return diffs.filter((d) => !isVaultDifficultyClearedToday(save, d, now)).length;
+}
+
+export function getDailyFarmRemaining(save: SaveData, now = Date.now()): number {
+  return getDailyVaultRemaining(save, now);
+}
+
+export function isSpeedUnlocked(save: SaveData, speed: BattleSpeed): boolean {
+  if (speed === 1) return true;
+  if (save.settings.debugMode) return true;
+  if (speed === 2) return Boolean(save.unlockedSpeeds?.x2);
+  if (speed === 3) return Boolean(save.unlockedSpeeds?.x3);
+  return Boolean(save.unlockedSpeeds?.x4);
+}
+
+export function getUnlockedSpeeds(save: SaveData): BattleSpeed[] {
+  const list: BattleSpeed[] = [1];
+  if (isSpeedUnlocked(save, 2)) list.push(2);
+  if (isSpeedUnlocked(save, 3)) list.push(3);
+  if (isSpeedUnlocked(save, 4)) list.push(4);
+  return list;
+}
+
+export function getUnlockedBattleSpeed(save: SaveData, preferred?: BattleSpeed): BattleSpeed {
+  const target = preferred ?? save.settings.defaultSpeed;
+  if (isSpeedUnlocked(save, target)) return target;
+  return 1;
+}
+
 export function getEffectiveHeroProgress(save: SaveData, heroId: string): HeroProgress {
   const raw = save.heroes[heroId];
   const def = HERO_MAP[heroId];
+  const upgradeable = canHeroUpgrade(def);
   if (save.settings.debugMode) {
     return {
       heroId,
       unlocked: true,
-      level: EXPANDED_MAX_HERO_LEVEL,
+      level: upgradeable ? EXPANDED_MAX_HERO_LEVEL_50 : 1,
       exp: 0,
-      stars: getHeroMaxStars(def),
-      skillLevel: MAX_HERO_SKILL_LEVEL,
+      stars: upgradeable ? getHeroMaxStars(def) : (def?.initialStars ?? 1),
+      skillLevel: upgradeable ? MAX_HERO_SKILL_LEVEL : 1,
       shards: 0,
     };
   }
-  if (raw) return raw;
+  if (raw) {
+    if (!upgradeable) {
+      return {
+        ...raw,
+        level: 1,
+        exp: 0,
+        stars: def?.initialStars ?? raw.stars,
+        skillLevel: 1,
+        shards: 0,
+      };
+    }
+    return raw;
+  }
   return {
     heroId,
     unlocked: Boolean(def?.initialUnlocked),
@@ -251,6 +434,30 @@ export function areAllYuannanRegionsLiberated(liberatedRegions: string[]): boole
   return YUANNAN_REGION_IDS.every((id) => liberatedRegions.includes(id));
 }
 
+export function areAllJiuhuRegionsLiberated(liberatedRegions: string[]): boolean {
+  return JIUHU_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
+export function areAllYutianRegionsLiberated(liberatedRegions: string[]): boolean {
+  return YUTIAN_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
+export function areAllSuiyueRegionsLiberated(liberatedRegions: string[]): boolean {
+  return SUIYUE_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
+export function areAllSakuragaokaRegionsLiberated(liberatedRegions: string[]): boolean {
+  return SAKURAGAOKA_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
+export function areAllTanbetsuRegionsLiberated(liberatedRegions: string[]): boolean {
+  return TANBETSU_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
+export function areAllYakaRegionsLiberated(liberatedRegions: string[]): boolean {
+  return YAKA_REGION_IDS.every((id) => liberatedRegions.includes(id));
+}
+
 export function computeRepeatReward(firstClearReward: StageReward): StageReward {
   const scale70 = (val: number, minPositive = 0) =>
     val > 0 ? Math.max(minPositive, Math.round(val * 0.7)) : 0;
@@ -287,52 +494,145 @@ export function shouldHideNextStageButton(params: {
   return Boolean(params.recruitedHeroIds && params.recruitedHeroIds.length > 0);
 }
 
+export function isTeam10UnlockedForProgress(
+  clearedStages: SaveData['clearedStages'],
+  liberatedRegions: string[],
+): boolean {
+  return liberatedRegions.includes('reg_tanbetsu_4') || Boolean(clearedStages['tanbetsu-4']);
+}
+
 export function getMaxTeamSizeForProgress(
   clearedStages: SaveData['clearedStages'],
   liberatedRegions: string[],
 ): number {
+  if (isTeam10UnlockedForProgress(clearedStages, liberatedRegions)) return EXPANDED_MAX_TEAM_SIZE_10;
   return liberatedRegions.includes('reg_verdo_1') || Boolean(clearedStages['verdo-1']) ? 7 : 5;
 }
 
 export function getMaxTeamSize(save: SaveData): number {
+  if (save.settings.debugMode) return EXPANDED_MAX_TEAM_SIZE_10;
   return getMaxTeamSizeForProgress(save.clearedStages, save.liberatedRegions);
 }
+
+export function validateTeamForStage(
+  team: string[],
+  heroesProg: Record<string, HeroProgress>,
+  stage: StageDef,
+  debugMode = false,
+): {
+  valid: boolean;
+  bannedInTeam: string[];
+  missingRequired: string[];
+} {
+  const activeTeam = team.filter((id) => Boolean(HERO_MAP[id]) && (debugMode || Boolean(heroesProg[id]?.unlocked)));
+  const bannedSet = new Set(stage.bannedHeroIds ?? []);
+  const bannedInTeam = activeTeam.filter((id) => bannedSet.has(id));
+  const missingRequired = (stage.requiredHeroIds ?? []).filter((reqId) => !activeTeam.includes(reqId));
+  return {
+    valid: activeTeam.length > 0 && bannedInTeam.length === 0 && missingRequired.length === 0,
+    bannedInTeam,
+    missingRequired,
+  };
+}
+
+const FIXED_HP_CH3_BOSS_IDS = new Set([
+  'boss_blood_moon',
+  'boss_dark_leina',
+  'boss_forest_deer',
+  'boss_freemason_god',
+  'boss_black_hole',
+]);
+
+const CH3_CONTINENT_SET = new Set<ContinentId>(['suiyue', 'sakuragaoka', 'tanbetsu', 'yaka']);
 
 export function getEnemyEffectiveCombatStats(
   enemy: EnemyDef,
   stage: StageDef,
+  isBossOverride = false,
 ): { hp: number; atk: number } {
+  const isBoss = enemy.isBoss || isBossOverride;
+  const isSpecialCrossBoss =
+    stage.continent === 'special' && isBossOverride && enemy.id === 'enemy_cross_thomas';
+  const baseHp = isSpecialCrossBoss ? 9000 : enemy.hp;
+  const baseAtk = isSpecialCrossBoss ? 140 : enemy.atk;
+
+  if (FIXED_HP_CH3_BOSS_IDS.has(enemy.id)) {
+    const ch3DiffScale =
+      stage.continent !== 'special' && stage.difficulty >= 51
+        ? 1 + (stage.difficulty - 51) * 0.015
+        : 1;
+    return {
+      hp: enemy.hp,
+      atk: Math.round(baseAtk * ch3DiffScale),
+    };
+  }
+
+  const isCh3Stage = CH3_CONTINENT_SET.has(stage.continent as ContinentId);
+  if (isCh3Stage) {
+    const ch3DiffScale = 1 + Math.max(0, stage.difficulty - 51) * 0.025;
+    const sakuragaokaHpBoost = stage.order >= 57 ? 1.3 : 1;
+    const isCh3NativeEnemy = CH3_CONTINENT_SET.has(enemy.continent as ContinentId);
+
+    if (isBoss && !isCh3NativeEnemy) {
+      // Old Chapter 1/2 Bosses appearing in Ch.3 multi-boss waves (榊山村/八鹿市/夜風村/極北)
+      const oldBossHpMul =
+        enemy.hp >= 300000
+          ? 1
+          : enemy.hp >= 80000
+            ? 1.5
+            : Math.min(8, Math.max(2, Math.round(80000 / Math.max(1, enemy.hp))));
+      const oldBossAtkMul = enemy.atk >= 600 ? 1.6 : 3.2;
+      return {
+        hp: Math.round(baseHp * oldBossHpMul * sakuragaokaHpBoost),
+        atk: Math.round(baseAtk * oldBossAtkMul * (1 + (stage.difficulty - 51) * 0.012)),
+      };
+    }
+
+    const ch3HpMul = isCh3NativeEnemy ? 1 : 8;
+    const ch3AtkMul = isCh3NativeEnemy ? 1 : 7;
+    return {
+      hp: Math.round(baseHp * ch3DiffScale * ch3HpMul * sakuragaokaHpBoost),
+      atk: Math.round(baseAtk * ch3DiffScale * ch3AtkMul),
+    };
+  }
+
   const diffScale = 1 + (stage.difficulty - 1) * 0.045;
+  const isPreYutianInYutian = stage.continent === 'yutian' && enemy.continent !== 'yutian';
   const isPreJiuhuInJiuhu = stage.continent === 'jiuhu' && enemy.continent !== 'jiuhu';
   const isPreYuannanInYuannan = stage.continent === 'yuannan' && enemy.continent !== 'yuannan';
   const isPreNanpingInNanping = stage.continent === 'nanping' && enemy.continent !== 'nanping';
   const isPreVerdoInVerdo = stage.continent === 'verdo' && enemy.continent !== 'verdo';
-  const hpMul = isPreJiuhuInJiuhu
+  const hpMul = isPreYutianInYutian
+    ? 7
+    : isPreJiuhuInJiuhu
+      ? 6
+      : isPreYuannanInYuannan
+        ? 5
+        : isPreNanpingInNanping
+          ? 4
+          : isPreVerdoInVerdo
+            ? 2
+            : 1;
+  const atkMul = isPreYutianInYutian
     ? 6
-    : isPreYuannanInYuannan
+    : isPreJiuhuInJiuhu
       ? 5
-      : isPreNanpingInNanping
+      : isPreYuannanInYuannan
         ? 4
-        : isPreVerdoInVerdo
-          ? 2
-          : 1;
-  const atkMul = isPreJiuhuInJiuhu
-    ? 5
-    : isPreYuannanInYuannan
-      ? 4
-      : isPreNanpingInNanping
-        ? 3
-        : isPreVerdoInVerdo
-          ? 1.5
-          : 1;
+        : isPreNanpingInNanping
+          ? 3
+          : isPreVerdoInVerdo
+            ? 1.5
+            : 1;
 
   return {
-    hp: enemy.isBoss ? Math.round(enemy.hp * hpMul) : Math.round(enemy.hp * diffScale * hpMul),
-    atk: enemy.isBoss ? Math.round(enemy.atk * atkMul) : Math.round(enemy.atk * diffScale * atkMul),
+    hp: isBoss ? Math.round(baseHp * hpMul) : Math.round(baseHp * diffScale * hpMul),
+    atk: isBoss ? Math.round(baseAtk * atkMul) : Math.round(baseAtk * diffScale * atkMul),
   };
 }
 
 export function isContinentUnlocked(continent: ContinentId, save: SaveData): boolean {
+  if (save.settings.debugMode) return true;
   if (continent === 'shihe') return true;
   if (continent === 'fisher') return save.fisherUnlocked;
   if (continent === 'gluka') return save.fisherUnlocked && save.glukaUnlocked;
@@ -349,14 +649,37 @@ export function isContinentUnlocked(continent: ContinentId, save: SaveData): boo
       save.yuannanUnlocked
     );
   }
-  return (
-    save.fisherUnlocked &&
-    save.glukaUnlocked &&
-    save.verdoUnlocked &&
-    save.nanpingUnlocked &&
-    save.yuannanUnlocked &&
-    save.jiuhuUnlocked
-  );
+  if (continent === 'jiuhu') {
+    return (
+      save.fisherUnlocked &&
+      save.glukaUnlocked &&
+      save.verdoUnlocked &&
+      save.nanpingUnlocked &&
+      save.yuannanUnlocked &&
+      save.jiuhuUnlocked
+    );
+  }
+  if (continent === 'yutian') {
+    return (
+      save.fisherUnlocked &&
+      save.glukaUnlocked &&
+      save.verdoUnlocked &&
+      save.nanpingUnlocked &&
+      save.yuannanUnlocked &&
+      save.jiuhuUnlocked &&
+      save.yutianUnlocked
+    );
+  }
+  if (continent === 'suiyue') {
+    return isContinentUnlocked('yutian', save) && save.suiyueUnlocked;
+  }
+  if (continent === 'sakuragaoka') {
+    return isContinentUnlocked('suiyue', save) && save.sakuragaokaUnlocked;
+  }
+  if (continent === 'tanbetsu') {
+    return isContinentUnlocked('sakuragaoka', save) && save.tanbetsuUnlocked;
+  }
+  return isContinentUnlocked('tanbetsu', save) && save.yakaUnlocked;
 }
 
 export function isRegionReadyToLiberate(
@@ -369,6 +692,7 @@ export function isRegionReadyToLiberate(
 }
 
 export function isRegionUnlocked(region: RegionDef, save: SaveData): boolean {
+  if (save.settings.debugMode) return true;
   if (region.order === 1) return true;
   if (!isContinentUnlocked(region.continent, save)) {
     return false;
@@ -391,6 +715,20 @@ export function getRegionStatus(region: RegionDef, save: SaveData): RegionContro
 }
 
 export function isStageUnlocked(stage: StageDef, save: SaveData): boolean {
+  if (stage.id === 'special-evil-room') {
+    return isEvilRoomUnlocked(save);
+  }
+  if (stage.id === 'special-true-infinite') {
+    return isTrueInfiniteUnlocked(save);
+  }
+  if (
+    stage.continent === 'special' ||
+    VAULT_STAGES.some((s) => s.id === stage.id) ||
+    SPECIAL_STAGES.some((s) => s.id === stage.id)
+  ) {
+    return isSpecialStagesUnlocked(save);
+  }
+  if (save.settings.debugMode) return true;
   const region = REGION_MAP[stage.regionId];
   if (!region) return false;
   if (!isRegionUnlocked(region, save)) return false;
@@ -498,6 +836,35 @@ export function createNewSave(params: {
     nanpingUnlocked: false,
     yuannanUnlocked: false,
     jiuhuUnlocked: false,
+    yutianUnlocked: false,
+    suiyueUnlocked: false,
+    sakuragaokaUnlocked: false,
+    tanbetsuUnlocked: false,
+    yakaUnlocked: false,
+    evilRoomUnlocked: false,
+    gameCompleted: false,
+    trueInfiniteUnlocked: false,
+    goldenFramesUnlocked: false,
+    titles: [],
+    activeTitle: undefined,
+    trueInfiniteBestWave: 0,
+    trueInfiniteBestTimeSec: 0,
+    seenEnemies: [],
+    dailyFarm: {
+      date: getLocalDateKey(now),
+      count: 0,
+    },
+    dailyVault: {
+      date: getLocalDateKey(now),
+      easy: false,
+      normal: false,
+      hard: false,
+    },
+    unlockedSpeeds: {
+      x2: false,
+      x3: false,
+      x4: false,
+    },
     potions: createEmptyPotions(),
     chapter1EpilogueSeen: false,
     storyProgress: 0,
@@ -527,7 +894,12 @@ export function validateSaveData(raw: unknown): SaveData | null {
       obj.continent !== 'verdo' &&
       obj.continent !== 'nanping' &&
       obj.continent !== 'yuannan' &&
-      obj.continent !== 'jiuhu') ||
+      obj.continent !== 'jiuhu' &&
+      obj.continent !== 'yutian' &&
+      obj.continent !== 'suiyue' &&
+      obj.continent !== 'sakuragaoka' &&
+      obj.continent !== 'tanbetsu' &&
+      obj.continent !== 'yaka') ||
     typeof obj.leaderId !== 'string' ||
     !HERO_MAP[obj.leaderId] ||
     typeof obj.resources !== 'object' ||
@@ -552,7 +924,7 @@ export function validateSaveData(raw: unknown): SaveData | null {
       : {};
   const validClearedStages: SaveData['clearedStages'] = {};
   for (const [sid, rec] of Object.entries(rawCleared)) {
-    if (STAGE_MAP[sid] && rec && typeof rec === 'object') {
+    if (getStageById(sid) && rec && typeof rec === 'object') {
       validClearedStages[sid] = rec;
     }
   }
@@ -569,28 +941,46 @@ export function validateSaveData(raw: unknown): SaveData | null {
   const liberatedRegions = Array.from(liberatedSet);
 
   const maxHeroLevelForSave =
-    debugMode || isLevel30UnlockedForProgress(validClearedStages, liberatedRegions)
-      ? EXPANDED_MAX_HERO_LEVEL
-      : BASE_MAX_HERO_LEVEL;
+    debugMode || isLevel50UnlockedForProgress(validClearedStages, liberatedRegions)
+      ? EXPANDED_MAX_HERO_LEVEL_50
+      : isLevel40UnlockedForProgress(validClearedStages, liberatedRegions)
+        ? EXPANDED_MAX_HERO_LEVEL_40
+        : isLevel30UnlockedForProgress(validClearedStages, liberatedRegions)
+          ? EXPANDED_MAX_HERO_LEVEL
+          : BASE_MAX_HERO_LEVEL;
+
+  const maxEnergyCapForSave =
+    debugMode || isEnergyCap20UnlockedForProgress(validClearedStages, liberatedRegions)
+      ? EXPANDED_ENERGY_CAP_LEVEL
+      : BASE_ENERGY_CAP_LEVEL;
 
   const mergedHeroes: Record<string, HeroProgress> = { ...base.heroes };
   const rawHeroes = obj.heroes as Record<string, Partial<HeroProgress>>;
   for (const h of HEROES) {
     if (rawHeroes[h.id]) {
+      const upgradeable = canHeroUpgrade(h);
       const maxStars = getHeroMaxStars(h);
       mergedHeroes[h.id] = {
         heroId: h.id,
         unlocked: Boolean(rawHeroes[h.id].unlocked || h.initialUnlocked),
-        level: Math.min(maxHeroLevelForSave, Math.max(1, Number(rawHeroes[h.id].level ?? 1))),
-        exp: Math.max(0, Number(rawHeroes[h.id].exp ?? 0)),
-        stars: Math.min(maxStars, Math.max(h.initialStars, Number(rawHeroes[h.id].stars ?? h.initialStars))),
-        skillLevel: Math.min(MAX_HERO_SKILL_LEVEL, Math.max(1, Number(rawHeroes[h.id].skillLevel ?? 1))),
+        level: upgradeable
+          ? Math.min(maxHeroLevelForSave, Math.max(1, Number(rawHeroes[h.id].level ?? 1)))
+          : 1,
+        exp: upgradeable ? Math.max(0, Number(rawHeroes[h.id].exp ?? 0)) : 0,
+        stars: upgradeable
+          ? Math.min(maxStars, Math.max(h.initialStars, Number(rawHeroes[h.id].stars ?? h.initialStars)))
+          : h.initialStars,
+        skillLevel: upgradeable
+          ? Math.min(MAX_HERO_SKILL_LEVEL, Math.max(1, Number(rawHeroes[h.id].skillLevel ?? 1)))
+          : 1,
         shards: 0,
       };
     }
   }
 
-  const maxTeamSize = getMaxTeamSizeForProgress(validClearedStages, liberatedRegions);
+  const maxTeamSize = debugMode
+    ? EXPANDED_MAX_TEAM_SIZE_10
+    : getMaxTeamSizeForProgress(validClearedStages, liberatedRegions);
   const validTeam = (obj.team as unknown[])
     .filter((id): id is string => typeof id === 'string' && Boolean(HERO_MAP[id]) && (debugMode || Boolean(mergedHeroes[id]?.unlocked)))
     .slice(0, maxTeamSize);
@@ -601,20 +991,36 @@ export function validateSaveData(raw: unknown): SaveData | null {
   const nanpingUnlocked = verdoUnlocked && areAllVerdoRegionsLiberated(liberatedRegions);
   const yuannanUnlocked = nanpingUnlocked && areAllNanpingRegionsLiberated(liberatedRegions);
   const jiuhuUnlocked = yuannanUnlocked && areAllYuannanRegionsLiberated(liberatedRegions);
+  const yutianUnlocked = jiuhuUnlocked && areAllJiuhuRegionsLiberated(liberatedRegions);
+  const suiyueUnlocked = yutianUnlocked && areAllYutianRegionsLiberated(liberatedRegions);
+  const sakuragaokaUnlocked = suiyueUnlocked && areAllSuiyueRegionsLiberated(liberatedRegions);
+  const tanbetsuUnlocked = sakuragaokaUnlocked && areAllSakuragaokaRegionsLiberated(liberatedRegions);
+  const yakaUnlocked = tanbetsuUnlocked && areAllTanbetsuRegionsLiberated(liberatedRegions);
+
   const safeContinent: ContinentId =
-    obj.continent === 'jiuhu' && jiuhuUnlocked
-      ? 'jiuhu'
-      : obj.continent === 'yuannan' && yuannanUnlocked
-        ? 'yuannan'
-        : obj.continent === 'nanping' && nanpingUnlocked
-          ? 'nanping'
-          : obj.continent === 'verdo' && verdoUnlocked
-            ? 'verdo'
-            : obj.continent === 'gluka' && glukaUnlocked
-              ? 'gluka'
-              : obj.continent === 'fisher' && fisherUnlocked
-                ? 'fisher'
-                : 'shihe';
+    obj.continent === 'yaka' && yakaUnlocked
+      ? 'yaka'
+      : obj.continent === 'tanbetsu' && tanbetsuUnlocked
+        ? 'tanbetsu'
+        : obj.continent === 'sakuragaoka' && sakuragaokaUnlocked
+          ? 'sakuragaoka'
+          : obj.continent === 'suiyue' && suiyueUnlocked
+            ? 'suiyue'
+            : obj.continent === 'yutian' && yutianUnlocked
+              ? 'yutian'
+              : obj.continent === 'jiuhu' && jiuhuUnlocked
+                ? 'jiuhu'
+                : obj.continent === 'yuannan' && yuannanUnlocked
+                  ? 'yuannan'
+                  : obj.continent === 'nanping' && nanpingUnlocked
+                    ? 'nanping'
+                    : obj.continent === 'verdo' && verdoUnlocked
+                      ? 'verdo'
+                      : obj.continent === 'gluka' && glukaUnlocked
+                        ? 'gluka'
+                        : obj.continent === 'fisher' && fisherUnlocked
+                          ? 'fisher'
+                          : 'shihe';
 
   const safeLeaderId =
     debugMode || mergedHeroes[obj.leaderId]?.unlocked ? obj.leaderId : base.leaderId;
@@ -628,6 +1034,65 @@ export function validateSaveData(raw: unknown): SaveData | null {
     potions[def.id] = Math.max(0, Math.floor(Number(rawPotions[def.id] ?? 0)) || 0);
   }
 
+  const rawDailyFarm =
+    typeof obj.dailyFarm === 'object' && obj.dailyFarm
+      ? (obj.dailyFarm as Partial<SaveData['dailyFarm']>)
+      : {};
+  const todayKey = getLocalDateKey();
+  const safeDailyFarm = {
+    date: typeof rawDailyFarm.date === 'string' && rawDailyFarm.date ? rawDailyFarm.date : todayKey,
+    count: Math.max(0, Math.min(DAILY_FARM_LIMIT, Math.floor(Number(rawDailyFarm.count ?? 0)) || 0)),
+  };
+
+  const rawDailyVault =
+    typeof obj.dailyVault === 'object' && obj.dailyVault
+      ? (obj.dailyVault as Partial<SaveData['dailyVault']>)
+      : {};
+  const vaultDate =
+    typeof rawDailyVault.date === 'string' && rawDailyVault.date ? rawDailyVault.date : todayKey;
+  const safeDailyVault =
+    vaultDate === todayKey
+      ? {
+          date: todayKey,
+          easy: Boolean(rawDailyVault.easy),
+          normal: Boolean(rawDailyVault.normal),
+          hard: Boolean(rawDailyVault.hard),
+        }
+      : {
+          date: todayKey,
+          easy: false,
+          normal: false,
+          hard: false,
+        };
+
+  const rawUnlockedSpeeds =
+    typeof obj.unlockedSpeeds === 'object' && obj.unlockedSpeeds
+      ? (obj.unlockedSpeeds as Partial<SaveData['unlockedSpeeds']>)
+      : {};
+  const safeUnlockedSpeeds = {
+    x2: Boolean(rawUnlockedSpeeds.x2),
+    x3: Boolean(rawUnlockedSpeeds.x3),
+    x4: Boolean(rawUnlockedSpeeds.x4),
+  };
+
+  const rawSpeed = (obj.settings as Partial<SaveData['settings']>)?.defaultSpeed;
+  const candidateSpeed: BattleSpeed =
+    rawSpeed === 4 || rawSpeed === 3 || rawSpeed === 2 ? rawSpeed : 1;
+  const safeDefaultSpeed: BattleSpeed =
+    debugMode ||
+    candidateSpeed === 1 ||
+    (candidateSpeed === 2 && safeUnlockedSpeeds.x2) ||
+    (candidateSpeed === 3 && safeUnlockedSpeeds.x3) ||
+    (candidateSpeed === 4 && safeUnlockedSpeeds.x4)
+      ? candidateSpeed
+      : 1;
+
+  const seenEnemiesSet = new Set<string>(
+    Array.isArray(obj.seenEnemies)
+      ? obj.seenEnemies.filter((e): e is string => typeof e === 'string' && e.length > 0)
+      : [],
+  );
+
   return {
     ...base,
     continent: safeContinent,
@@ -638,9 +1103,9 @@ export function validateSaveData(raw: unknown): SaveData | null {
       gold: Math.max(0, Number((obj.resources as Partial<PlayerResourcesLike>).gold ?? base.resources.gold)),
       expPool: Math.max(0, Number((obj.resources as Partial<PlayerResourcesLike>).expPool ?? base.resources.expPool)),
       materials: Math.max(0, Number((obj.resources as Partial<PlayerResourcesLike>).materials ?? base.resources.materials)),
-      energyCapLevel: Math.max(
-        1,
-        Number((obj.resources as Partial<PlayerResourcesLike>).energyCapLevel ?? 1),
+      energyCapLevel: Math.min(
+        maxEnergyCapForSave,
+        Math.max(1, Number((obj.resources as Partial<PlayerResourcesLike>).energyCapLevel ?? 1)),
       ),
     },
     heroes: mergedHeroes,
@@ -659,6 +1124,62 @@ export function validateSaveData(raw: unknown): SaveData | null {
     nanpingUnlocked,
     yuannanUnlocked,
     jiuhuUnlocked,
+    yutianUnlocked,
+    suiyueUnlocked,
+    sakuragaokaUnlocked,
+    tanbetsuUnlocked,
+    yakaUnlocked,
+    evilRoomUnlocked: Boolean(
+      obj.evilRoomUnlocked ||
+        liberatedRegions.includes('reg_sakuragaoka_15') ||
+        validClearedStages['sakuragaoka-15'],
+    ),
+    gameCompleted: Boolean(
+      obj.gameCompleted ||
+        liberatedRegions.includes('reg_yaka_9') ||
+        validClearedStages['yaka-9'],
+    ),
+    trueInfiniteUnlocked: Boolean(
+      obj.trueInfiniteUnlocked ||
+        obj.gameCompleted ||
+        liberatedRegions.includes('reg_yaka_9') ||
+        validClearedStages['yaka-9'],
+    ),
+    goldenFramesUnlocked: Boolean(
+      obj.goldenFramesUnlocked ||
+        obj.gameCompleted ||
+        liberatedRegions.includes('reg_yaka_9') ||
+        validClearedStages['yaka-9'],
+    ),
+    titles: (() => {
+      const list = new Set<string>(
+        Array.isArray(obj.titles) ? obj.titles.filter((t): t is string => typeof t === 'string') : [],
+      );
+      if (
+        Boolean(
+          obj.gameCompleted ||
+            liberatedRegions.includes('reg_yaka_9') ||
+            validClearedStages['yaka-9'],
+        )
+      ) {
+        list.add('破曉終結者');
+      }
+      return Array.from(list);
+    })(),
+    activeTitle:
+      typeof obj.activeTitle === 'string'
+        ? obj.activeTitle
+        : obj.gameCompleted ||
+            liberatedRegions.includes('reg_yaka_9') ||
+            validClearedStages['yaka-9']
+          ? '破曉終結者'
+          : undefined,
+    trueInfiniteBestWave: Math.max(0, Number(obj.trueInfiniteBestWave ?? 0)),
+    trueInfiniteBestTimeSec: Math.max(0, Number(obj.trueInfiniteBestTimeSec ?? 0)),
+    seenEnemies: Array.from(seenEnemiesSet),
+    dailyFarm: safeDailyFarm,
+    dailyVault: safeDailyVault,
+    unlockedSpeeds: safeUnlockedSpeeds,
     potions,
     chapter1EpilogueSeen: Boolean(obj.chapter1EpilogueSeen ?? false),
     storyProgress: Math.max(liberatedRegions.length, Number(obj.storyProgress ?? 0)),
@@ -670,7 +1191,7 @@ export function validateSaveData(raw: unknown): SaveData | null {
     settings: {
       bgmEnabled: Boolean((obj.settings as Partial<SaveData['settings']>)?.bgmEnabled ?? true),
       sfxEnabled: Boolean((obj.settings as Partial<SaveData['settings']>)?.sfxEnabled ?? true),
-      defaultSpeed: (obj.settings as Partial<SaveData['settings']>)?.defaultSpeed === 2 ? 2 : 1,
+      defaultSpeed: safeDefaultSpeed,
       debugMode,
     },
     createdAt: Number(obj.createdAt ?? Date.now()),

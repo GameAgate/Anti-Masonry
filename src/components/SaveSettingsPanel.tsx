@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { SaveData, SaveSlotSummary } from '../types/game';
+import { BattleSpeed, SaveData, SaveSlotSummary } from '../types/game';
 import { exportSaveJson, importSaveJson } from '../storage/saveManager';
 import { CONTINENTS, REGIONS, STAGES } from '../data/world';
 import { HERO_MAP } from '../data/heroes';
+import { getUnlockedSpeeds } from '../game/formulas';
 import { Save, Download, Upload, Trash2, Volume2, FastForward, Check, Bug, Unlock } from 'lucide-react';
 
 interface SaveSettingsPanelProps {
@@ -117,9 +118,12 @@ export const SaveSettingsPanel: React.FC<SaveSettingsPanelProps> = ({
           </button>
           <button
             type="button"
-            onClick={() =>
-              onUpdateSettings({ defaultSpeed: save.settings.defaultSpeed === 1 ? 2 : 1 })
-            }
+            onClick={() => {
+              const unlocked = getUnlockedSpeeds(save);
+              const idx = unlocked.indexOf(save.settings.defaultSpeed);
+              const nextSpeed: BattleSpeed = unlocked[(idx + 1) % unlocked.length] ?? 1;
+              onUpdateSettings({ defaultSpeed: nextSpeed });
+            }}
             className="p-3 rounded-xl border bg-slate-900 border-slate-700 hover:border-amber-400 text-amber-300 text-sm font-bold cursor-pointer flex items-center justify-center gap-2"
           >
             <FastForward className="w-4 h-4" />
@@ -143,7 +147,7 @@ export const SaveSettingsPanel: React.FC<SaveSettingsPanelProps> = ({
               Debug 測試模式
             </h3>
             <p className="text-xs text-slate-300 mt-0.5">
-              開啟後所有 18 位角色自動解鎖且維持最高等級（Lv.30 / 滿星含阿莊 6★ / 技能 Lv.10），並享有無限金錢（∞）。
+              開啟後所有可升級英雄自動解鎖且維持最高等級（Lv.50 / 滿星含阿莊 6★ / 技能 Lv.10；台大火箭維持固定屬性）、金邊框特效並享有無限金錢（∞）。
             </p>
           </div>
           <button
@@ -151,7 +155,7 @@ export const SaveSettingsPanel: React.FC<SaveSettingsPanelProps> = ({
             onClick={() => {
               const next = !save.settings.debugMode;
               onUpdateSettings({ debugMode: next });
-              showMessage(next ? '已開啟 Debug 模式（全英雄 Lv.30・無限金錢）' : '已關閉 Debug 模式');
+              showMessage(next ? '已開啟 Debug 模式（全英雄 Lv.50・無限金錢）' : '已關閉 Debug 模式');
             }}
             className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-black cursor-pointer transition-colors ${
               save.settings.debugMode
@@ -166,18 +170,18 @@ export const SaveSettingsPanel: React.FC<SaveSettingsPanelProps> = ({
         {save.settings.debugMode && onDebugUnlockAllStages && (
           <div className="pt-2 border-t border-amber-500/30 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-amber-200">
-              需要快速測試第一章或第二章（原南府、久互縣）嗎？可一鍵開放全 44 關卡、7 人編制並補齊測試藥水：
+              需要快速測試第一至第三章「北伐之戰」（水月、櫻丘、坦別、八鹿）、惡魔密室與真・無限挑戰嗎？可一鍵開放全 {STAGES.length} 關卡、10 人編制、全英雄金邊框並補齊測試藥水：
             </span>
             <button
               type="button"
               onClick={() => {
                 onDebugUnlockAllStages();
-                showMessage('已解鎖第一章與第二章全部 44 關卡並配發測試藥水！');
+                showMessage(`已解鎖全三章與特殊關卡共 ${STAGES.length} 關、10 人編制及金邊框！`);
               }}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer flex items-center gap-1.5"
             >
               <Unlock className="w-3.5 h-3.5" />
-              一鍵解鎖全 44 關卡（含原南府、久互縣）
+              一鍵解鎖全 {STAGES.length} 關卡（含第三章北伐之戰）
             </button>
           </div>
         )}

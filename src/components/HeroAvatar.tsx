@@ -6,12 +6,19 @@ interface HeroAvatarProps {
   heroId: string;
   size?: number;
   className?: string;
+  goldenFrame?: boolean;
 }
 
-export const HeroAvatar: React.FC<HeroAvatarProps> = ({ heroId, size = 72, className = '' }) => {
+export const HeroAvatar: React.FC<HeroAvatarProps> = ({
+  heroId,
+  size = 72,
+  className = '',
+  goldenFrame = false,
+}) => {
   const hero = HERO_MAP[heroId];
   if (!hero) return null;
   const { primaryColor, secondaryColor, accentColor, skinColor, hairColor, headgear, weaponType } = hero.visual;
+  const borderStroke = goldenFrame ? '#facc15' : '#0f172a';
 
   if (weaponType === 'rocket') {
     return (
@@ -67,7 +74,7 @@ export const HeroAvatar: React.FC<HeroAvatarProps> = ({ heroId, size = 72, class
           <stop offset="100%" stopColor={secondaryColor} stopOpacity="0.55" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="92" height="92" rx="18" fill={`url(#bg_${heroId})`} stroke="#0f172a" strokeWidth="3" />
+      <rect x="2" y="2" width="92" height="92" rx="18" fill={`url(#bg_${heroId})`} stroke={borderStroke} strokeWidth={goldenFrame ? 4 : 3} />
 
       {/* Back cloak */}
       <path d="M22 88 L30 56 L66 56 L74 88 Z" fill={secondaryColor} stroke="#0f172a" strokeWidth="2.5" />
@@ -188,6 +195,35 @@ export const HeroAvatar: React.FC<HeroAvatarProps> = ({ heroId, size = 72, class
           <polygon points="48,10 51,16 45,16" fill="#38bdf8" />
         </>
       )}
+      {headgear === 'suiyue_band' && (
+        <>
+          <rect x="29" y="20" width="38" height="8" rx="3" fill="#0284c7" stroke="#0f172a" strokeWidth="2" />
+          <circle cx="48" cy="24" r="4" fill="#bae6fd" stroke="#0f172a" strokeWidth="1.5" />
+          <path d="M67 24 L81 17 L76 28 Z" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.6" />
+        </>
+      )}
+      {headgear === 'fox_ears' && (
+        <>
+          <path d="M31 27 L27 7 L43 20 Z" fill="#fb923c" stroke="#0f172a" strokeWidth="2.2" />
+          <path d="M65 27 L69 7 L53 20 Z" fill="#fb923c" stroke="#0f172a" strokeWidth="2.2" />
+          <path d="M32 24 L30 13 L39 20 Z" fill="#fff7ed" />
+          <path d="M64 24 L66 13 L57 20 Z" fill="#fff7ed" />
+        </>
+      )}
+      {headgear === 'chef_hat' && (
+        <>
+          <rect x="33" y="18" width="30" height="8" rx="2" fill="#f8fafc" stroke="#0f172a" strokeWidth="2" />
+          <path d="M30 19 Q26 6 40 8 Q48 2 56 8 Q70 6 66 19 Z" fill="#ffffff" stroke="#0f172a" strokeWidth="2.2" />
+        </>
+      )}
+      {headgear === 'gas_mask' && (
+        <>
+          <rect x="34" y="42" width="28" height="14" rx="5" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
+          <circle cx="42" cy="43" r="4.5" fill="#a3e635" stroke="#0f172a" strokeWidth="1.6" />
+          <circle cx="54" cy="43" r="4.5" fill="#a3e635" stroke="#0f172a" strokeWidth="1.6" />
+          <circle cx="48" cy="52" r="5" fill="#334155" stroke="#a3e635" strokeWidth="1.8" />
+        </>
+      )}
 
       {/* Weapon mini emblem */}
       {weaponType === 'sword' && (
@@ -268,6 +304,38 @@ export const HeroAvatar: React.FC<HeroAvatarProps> = ({ heroId, size = 72, class
           <circle cx="77" cy="56" r="10" fill="#38bdf8" stroke="#0f172a" strokeWidth="2.2" />
           <circle cx="77" cy="56" r="5" fill="#e0f2fe" />
           <circle cx="77" cy="56" r="14" fill="none" stroke="#c084fc" strokeWidth="1.8" strokeDasharray="3 3" />
+        </>
+      )}
+      {weaponType === 'gloves' && (
+        <>
+          <rect x="64" y="54" width="20" height="18" rx="7" fill="#38bdf8" stroke="#0f172a" strokeWidth="2.2" />
+          <path d="M70 59 L78 59 M70 65 L78 65" stroke="#bae6fd" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+      {weaponType === 'fox_orb' && (
+        <>
+          <circle cx="76" cy="56" r="9.5" fill="#fde047" stroke="#0f172a" strokeWidth="2.2" />
+          <circle cx="76" cy="56" r="14" fill="none" stroke="#fb923c" strokeWidth="2" strokeDasharray="4 3" />
+        </>
+      )}
+      {weaponType === 'roast_chicken' && (
+        <>
+          <ellipse cx="75" cy="60" rx="11" ry="8" fill="#d97706" stroke="#0f172a" strokeWidth="2.2" />
+          <rect x="82" y="52" width="7" height="4" rx="2" fill="#fef3c7" stroke="#0f172a" strokeWidth="1.6" />
+          <path d="M70 48 Q73 42 71 38 M78 47 Q81 41 79 37" fill="none" stroke="#fb923c" strokeWidth="2" strokeLinecap="round" />
+        </>
+      )}
+      {weaponType === 'smoke_gun' && (
+        <>
+          <rect x="62" y="54" width="24" height="9" rx="3" fill="#0f766e" stroke="#0f172a" strokeWidth="2" />
+          <circle cx="88" cy="56" r="5" fill="#a3e635" fillOpacity="0.7" />
+        </>
+      )}
+      {weaponType === 'star_hammer' && (
+        <>
+          <line x1="74" y1="82" x2="78" y2="42" stroke="#92400e" strokeWidth="4" strokeLinecap="round" />
+          <rect x="66" y="34" width="24" height="14" rx="4" fill="#fb7185" stroke="#0f172a" strokeWidth="2.2" />
+          <polygon points="78,36 80,41 85,41 81,44 82,48 78,45 74,48 75,44 71,41 76,41" fill="#fde047" />
         </>
       )}
     </svg>
@@ -638,6 +706,269 @@ export const EnemyAvatar: React.FC<{ enemyId: string; size?: number }> = ({ enem
         <circle cx="34" cy="37" r="5" fill="#bae6fd" fillOpacity="0.45" stroke="#fbbf24" strokeWidth="2" />
         <circle cx="46" cy="37" r="3" fill="#ef4444" />
         <path d="M31 46 L40 43 L49 46" fill="none" stroke="#451a03" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_turtle') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#052e16" stroke="#4ade80" strokeWidth="2.8" />
+        <ellipse cx="42" cy="48" rx="24" ry="16" fill="#15803d" stroke="#0f172a" strokeWidth="2.5" />
+        <path d="M22 48 Q42 22 62 48 Z" fill="#166534" stroke="#0f172a" strokeWidth="2.4" />
+        <polygon points="42,30 49,42 35,42" fill="#fde047" stroke="#0f172a" strokeWidth="1.4" />
+        <circle cx="20" cy="44" r="9" fill="#4ade80" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="17" cy="42" r="2.2" fill="#0f172a" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_filth') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#3f2806" stroke="#84cc16" strokeWidth="2.8" />
+        <ellipse cx="40" cy="56" rx="24" ry="10" fill="#713f12" stroke="#0f172a" strokeWidth="2.4" />
+        <ellipse cx="40" cy="44" rx="17" ry="9" fill="#854d0e" stroke="#0f172a" strokeWidth="2.2" />
+        <path d="M32 36 Q40 18 48 36 Z" fill="#a16207" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="34" cy="45" r="2.6" fill="#a3e635" />
+        <circle cx="46" cy="45" r="2.6" fill="#a3e635" />
+        <circle cx="22" cy="24" r="3" fill="#a3e635" opacity="0.85" />
+        <circle cx="58" cy="26" r="4" fill="#84cc16" opacity="0.75" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'cross_thomas') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#2e1065" stroke="#e9d5ff" strokeWidth="2.8" />
+        {/* Giant Purple Cross */}
+        <rect x="16" y="14" width="9" height="52" rx="2" fill="#c084fc" stroke="#0f172a" strokeWidth="2" />
+        <rect x="7" y="24" width="27" height="9" rx="2" fill="#c084fc" stroke="#0f172a" strokeWidth="2" />
+        {/* Purple Thomas Body & Face */}
+        <rect x="34" y="42" width="32" height="26" rx="8" fill="#6b21a8" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="50" cy="30" r="14" fill="#a855f7" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="44" cy="29" r="2.8" fill="#fef08a" />
+        <circle cx="55" cy="29" r="2.8" fill="#fef08a" />
+        <path d="M43 37 L47 40 L53 40 L57 37" fill="none" stroke="#0f172a" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_angel_eye') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#1e1b4b" stroke="#f472b6" strokeWidth="3" />
+        <ellipse cx="40" cy="14" rx="18" ry="5" fill="none" stroke="#fde047" strokeWidth="3" />
+        <path d="M10 38 Q18 18 32 34 L22 50 Z" fill="#e2e8f0" stroke="#0f172a" strokeWidth="2" />
+        <path d="M70 38 Q62 18 48 34 L58 50 Z" fill="#e2e8f0" stroke="#0f172a" strokeWidth="2" />
+        <polygon points="40,18 62,62 18,62" fill="#4f46e5" stroke="#f472b6" strokeWidth="2.4" />
+        <ellipse cx="40" cy="45" rx="13" ry="8.5" fill="#fef9c3" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="40" cy="45" r="5" fill="#ec4899" stroke="#0f172a" strokeWidth="1.6" />
+        <circle cx="40" cy="45" r="2.2" fill="#0f172a" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'yeti') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="3" />
+        <ellipse cx="40" cy="54" rx="22" ry="18" fill="#e2e8f0" stroke="#0f172a" strokeWidth="2.4" />
+        <path d="M22 24 Q14 12 20 8 Q26 14 30 22 Z" fill="#38bdf8" stroke="#0f172a" strokeWidth="2" />
+        <path d="M58 24 Q66 12 60 8 Q54 14 50 22 Z" fill="#38bdf8" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="40" cy="30" r="16" fill="#f8fafc" stroke="#0f172a" strokeWidth="2.4" />
+        <rect x="28" y="23" width="24" height="14" rx="6" fill="#334155" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="35" cy="30" r="2.8" fill="#22d3ee" />
+        <circle cx="45" cy="30" r="2.8" fill="#22d3ee" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_villager') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2.8" />
+        <rect x="25" y="40" width="30" height="28" rx="6" fill="#475569" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="40" cy="27" r="13" fill="#fde8d7" stroke="#0f172a" strokeWidth="2.4" />
+        <path d="M14 20 Q28 8 34 26" fill="none" stroke="#e2e8f0" strokeWidth="5" strokeLinecap="round" />
+        <line x1="20" y1="22" x2="20" y2="68" stroke="#78350f" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_pigman') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#500724" stroke="#fda4af" strokeWidth="2.8" />
+        <ellipse cx="40" cy="46" rx="24" ry="22" fill="#be185d" stroke="#0f172a" strokeWidth="2.5" />
+        <ellipse cx="40" cy="44" rx="11" ry="8" fill="#fda4af" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="36" cy="44" r="2" fill="#0f172a" />
+        <circle cx="44" cy="44" r="2" fill="#0f172a" />
+        <path d="M22 26 L16 14 L29 20 Z M58 26 L64 14 L51 20 Z" fill="#f472b6" stroke="#0f172a" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'nanliang_lew') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#422006" stroke="#fef08a" strokeWidth="2.8" />
+        <rect x="22" y="38" width="36" height="30" rx="8" fill="#ca8a04" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="40" cy="25" r="13" fill="#fde8d7" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="18" cy="22" r="6" fill="#facc15" stroke="#0f172a" strokeWidth="1.6" />
+        <circle cx="62" cy="26" r="6" fill="#facc15" stroke="#0f172a" strokeWidth="1.6" />
+        <circle cx="15" cy="48" r="5" fill="#fde047" stroke="#0f172a" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'monkey') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#451a03" stroke="#ef4444" strokeWidth="2.8" />
+        <circle cx="22" cy="34" r="7" fill="#b45309" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="58" cy="34" r="7" fill="#b45309" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="40" cy="38" r="18" fill="#92400e" stroke="#0f172a" strokeWidth="2.4" />
+        <ellipse cx="40" cy="42" rx="12" ry="10" fill="#fde68a" />
+        <circle cx="34" cy="34" r="3" fill="#ef4444" />
+        <circle cx="46" cy="34" r="3" fill="#ef4444" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_blood_moon') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#450a0a" stroke="#f87171" strokeWidth="3" />
+        <circle cx="40" cy="40" r="24" fill="#dc2626" stroke="#0f172a" strokeWidth="2.6" />
+        <circle cx="47" cy="34" r="17" fill="#7f1d1d" />
+        <ellipse cx="36" cy="42" rx="11" ry="6" fill="#fef08a" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="36" cy="42" r="3.5" fill="#dc2626" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_snake') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#052e16" stroke="#a3e635" strokeWidth="2.8" />
+        <path d="M58 62 Q40 66 36 50 Q32 36 46 32 Q54 28 32 22" fill="none" stroke="#16a34a" strokeWidth="11" strokeLinecap="round" />
+        <circle cx="28" cy="24" r="11" fill="#15803d" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="25" cy="22" r="2.6" fill="#a3e635" />
+        <path d="M17 27 L10 30 M17 27 L11 24" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_otter') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#0c4a6e" stroke="#bae6fd" strokeWidth="2.8" />
+        <ellipse cx="40" cy="48" rx="23" ry="20" fill="#0369a1" stroke="#0f172a" strokeWidth="2.5" />
+        <circle cx="40" cy="28" r="14" fill="#38bdf8" stroke="#0f172a" strokeWidth="2.4" />
+        <ellipse cx="40" cy="32" rx="7" ry="5" fill="#e0f2fe" />
+        <circle cx="35" cy="26" r="2.5" fill="#0f172a" />
+        <circle cx="45" cy="26" r="2.5" fill="#0f172a" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'volcanic_ash') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#292524" stroke="#fb923c" strokeWidth="2.8" />
+        <circle cx="32" cy="44" r="16" fill="#57534e" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="48" cy="42" r="16" fill="#44403c" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="40" cy="32" r="15" fill="#78716c" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="34" cy="36" r="3" fill="#fb923c" />
+        <circle cx="46" cy="36" r="3" fill="#fb923c" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_bell') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#451a03" stroke="#fbbf24" strokeWidth="2.8" />
+        <path d="M26 52 Q26 20 40 16 Q54 20 54 52 L62 60 L18 60 Z" fill="#b45309" stroke="#fbbf24" strokeWidth="2.4" />
+        <circle cx="40" cy="64" r="5" fill="#fbbf24" stroke="#0f172a" strokeWidth="2" />
+        <polygon points="40,28 47,42 33,42" fill="#fde047" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_dark_leina') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#3b0764" stroke="#e879f9" strokeWidth="3" />
+        <path d="M20 70 L28 42 L52 42 L60 70 Z" fill="#581c87" stroke="#e879f9" strokeWidth="2.2" />
+        <circle cx="40" cy="30" r="15" fill="#e9d5ff" stroke="#0f172a" strokeWidth="2.4" />
+        <path d="M26 22 L16 8 L34 18 Z M54 22 L64 8 L46 18 Z" fill="#a855f7" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="34" cy="30" r="3" fill="#dc2626" />
+        <circle cx="46" cy="30" r="3" fill="#dc2626" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'freemason_eraser') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#1e293b" stroke="#f43f5e" strokeWidth="2.8" />
+        <rect x="18" y="22" width="44" height="24" rx="4" fill="#f8fafc" stroke="#0f172a" strokeWidth="2.4" />
+        <rect x="18" y="46" width="44" height="16" rx="4" fill="#f43f5e" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="33" cy="34" r="2.6" fill="#0f172a" />
+        <circle cx="47" cy="34" r="2.6" fill="#0f172a" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'frank_watermelon') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#052e16" stroke="#ef4444" strokeWidth="2.8" />
+        <circle cx="40" cy="42" r="24" fill="#16a34a" stroke="#0f172a" strokeWidth="2.5" />
+        <path d="M26 22 Q32 42 26 62 M40 18 Q44 42 40 66 M54 22 Q50 42 54 62" fill="none" stroke="#052e16" strokeWidth="3.5" />
+        <circle cx="33" cy="38" r="3" fill="#fef08a" />
+        <circle cx="47" cy="38" r="3" fill="#fef08a" />
+        <path d="M32 50 Q40 56 48 50" fill="none" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_forest_deer') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#064e3b" stroke="#facc15" strokeWidth="3" />
+        <path d="M28 24 L18 8 M22 14 L26 8 M52 24 L62 8 M58 14 L54 8" stroke="#facc15" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="40" cy="38" r="15" fill="#15803d" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="34" cy="36" r="3" fill="#fde047" />
+        <circle cx="46" cy="36" r="3" fill="#fde047" />
+        <path d="M24 68 L30 48 L50 48 L56 68 Z" fill="#166534" stroke="#0f172a" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_freemason_god') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#450a0a" stroke="#fde047" strokeWidth="3" />
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#fde047" strokeWidth="2.5" strokeDasharray="5 3" />
+        <polygon points="40,12 66,62 14,62" fill="#f59e0b" stroke="#0f172a" strokeWidth="2.5" />
+        <ellipse cx="40" cy="43" rx="13" ry="8" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="40" cy="43" r="4.5" fill="#dc2626" />
+      </svg>
+    );
+  }
+
+  if (enemy.archetype === 'boss_black_hole') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 80 80" aria-label={`${enemy.name} 圖示`}>
+        <rect x="2" y="2" width="76" height="76" rx="16" fill="#09090b" stroke="#a855f7" strokeWidth="3" />
+        <ellipse cx="40" cy="40" rx="30" ry="12" transform="rotate(-22 40 40)" fill="none" stroke="#c084fc" strokeWidth="4" />
+        <circle cx="40" cy="40" r="16" fill="#000000" stroke="#e879f9" strokeWidth="2.5" />
+        <circle cx="35" cy="38" r="2.2" fill="#f43f5e" />
+        <circle cx="45" cy="38" r="2.2" fill="#f43f5e" />
       </svg>
     );
   }

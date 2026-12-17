@@ -170,6 +170,12 @@ export async function listAllSaves(): Promise<SaveSlotSummary[]> {
       nanpingUnlocked: s.nanpingUnlocked,
       yuannanUnlocked: s.yuannanUnlocked,
       jiuhuUnlocked: s.jiuhuUnlocked,
+      yutianUnlocked: s.yutianUnlocked,
+      suiyueUnlocked: s.suiyueUnlocked,
+      sakuragaokaUnlocked: s.sakuragaokaUnlocked,
+      tanbetsuUnlocked: s.tanbetsuUnlocked,
+      yakaUnlocked: s.yakaUnlocked,
+      gameCompleted: s.gameCompleted,
       updatedAt: s.updatedAt,
     }));
 }

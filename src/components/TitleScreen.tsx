@@ -31,7 +31,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [recentSave, onContinue, onStartNew]);
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-slate-950 flex flex-col justify-between select-none">
+    <main className="relative h-[100dvh] w-full overflow-hidden bg-slate-950 flex flex-col justify-between select-none">
       {/* Illustrated Key-Art Backdrop */}
       <img
         src="./src/assets/images/title_key_art_1797429922369.jpg"
@@ -145,7 +145,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         <p className="text-xs md:text-sm text-slate-200/90 tracking-wide">
-          按 Enter 或點擊開始 · 正義軍團反攻共濟會 · 七大戰役 44 地區一戰突破制
+          按 Enter 或點擊開始 · 正義軍團反攻共濟會 · 八大戰役 50 地區一戰突破制
         </p>
       </div>
     </main>

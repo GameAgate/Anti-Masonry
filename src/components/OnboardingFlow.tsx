@@ -26,9 +26,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
   const selectedLeader = HERO_MAP[leaderId] ?? continentHeroes[0];
 
   return (
-    <div className="min-h-screen w-full bg-slate-900 text-slate-100 flex flex-col">
+    <div className="h-[100dvh] w-full overflow-hidden bg-slate-900 text-slate-100 flex flex-col">
       {/* Top Progress Header */}
-      <header className="border-b border-slate-800 bg-slate-950/80 px-6 py-4 flex items-center justify-between gap-4">
+      <header className="shrink-0 border-b border-slate-800 bg-slate-950/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={step === 1 ? onBackToTitle : () => setStep((s) => (s === 3 ? 2 : 1))}
@@ -51,14 +51,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-6 py-8">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6">
         {/* STEP 1: Chapter Selection (Chapter 1: Maps 1-5 vs Chapter 2: Yuannan) */}
         {step === 1 && (
           <section className="space-y-6">
             <div className="text-center max-w-3xl mx-auto space-y-2">
               <h1 className="text-3xl font-black text-white text-balance">選擇冒險章節：第一章・第二章</h1>
               <p className="text-slate-300 text-sm md:text-base text-balance">
-                每個地區只需激戰 1 場即可解放並進軍下一站！先由「第一章」五大陸展開反攻，於大屯火山擊敗最終 Boss「英國佬」後，方可解鎖「第二章：原南府」。
+                每個地區只需激戰 1 場即可解放並進軍下一站！先由「第一章：斯和起源」五大戰役展開反攻，於大屯火山擊敗最終 Boss「英國佬」後，方可解鎖「第二章：原南之役」。
               </p>
             </div>
 
@@ -94,7 +95,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
                       <div className="text-xs font-bold text-amber-300">
                         第一至第五戰役 · 共 31 座據點
                       </div>
-                      <h2 className="text-2xl font-black text-white">第一章：反攻五大陸</h2>
+                      <h2 className="text-2xl font-black text-white">第一章：斯和起源</h2>
                     </div>
                     <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shrink-0">
                       <Check className="w-3.5 h-3.5" />
@@ -105,7 +106,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
 
                 <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    自斯和市高舉反共濟會戰旗，依序跨海光復費雪大陸、格魯卡大陸、維爾多府與南平縣，最終於大屯火山與第一章最終 Boss「英國佬」決戰！
+                    自斯和市高舉反共濟會戰旗，依序跨海光復費雪大陸、格魯卡大陸、維爾多大陸與南平大陸，最終於大屯火山與第一章最終 Boss「英國佬」決戰！
                   </p>
 
                   <div className="space-y-1.5">
@@ -139,7 +140,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
                 type="button"
                 onClick={() =>
                   setLockHint(
-                    '第二章「原南府」尚未解鎖！必須先完成第一章（斯和大陸、費雪大陸、格魯卡大陸、維爾多府、南平縣）並於大屯火山擊敗第一章最終 Boss「英國佬」。',
+                    '第二章「原南之役」尚未解鎖！必須先完成第一章（斯和大陸、費雪大陸、格魯卡大陸、維爾多大陸、南平大陸）並於大屯火山擊敗第一章最終 Boss「英國佬」。',
                   )
                 }
                 className="text-left rounded-2xl overflow-hidden border-2 bg-slate-900/80 border-slate-700/70 opacity-85 hover:opacity-95 transition-all flex flex-col cursor-not-allowed"
@@ -147,7 +148,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
                 <div className="relative h-56 w-full overflow-hidden bg-slate-950">
                   <img
                     src={CONTINENTS.yuannan.mapImage}
-                    alt="第二章：原南府"
+                    alt="第二章：原南之役"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover grayscale brightness-50"
                   />
@@ -163,7 +164,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
                       <div className="text-xs font-bold text-amber-300">
                         {CONTINENTS.yuannan.campaignLabel} · {CONTINENTS.yuannan.subtitle}
                       </div>
-                      <h2 className="text-2xl font-black text-white">第二章：{CONTINENTS.yuannan.name}</h2>
+                      <h2 className="text-2xl font-black text-white">第二章：原南之役</h2>
                     </div>
                     <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold shrink-0">
                       <Lock className="w-3.5 h-3.5" />
@@ -420,6 +421,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBackToTitle, o
             </button>
           </section>
         )}
+        </div>
       </main>
     </div>
   );

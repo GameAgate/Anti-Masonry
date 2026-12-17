@@ -1,4 +1,22 @@
-export type ContinentId = 'shihe' | 'fisher' | 'gluka' | 'verdo' | 'nanping' | 'yuannan' | 'jiuhu';
+export type ContinentId =
+  | 'shihe'
+  | 'fisher'
+  | 'gluka'
+  | 'verdo'
+  | 'nanping'
+  | 'yuannan'
+  | 'jiuhu'
+  | 'yutian'
+  | 'suiyue'
+  | 'sakuragaoka'
+  | 'tanbetsu'
+  | 'yaka';
+
+export type ChapterMode = 'chapter1' | 'chapter2' | 'chapter3' | 'special';
+
+export type VaultDifficulty = 'easy' | 'normal' | 'hard';
+
+export type BattleSpeed = 1 | 2 | 3 | 4;
 
 export type HeroClass =
   | 'warrior'
@@ -29,7 +47,14 @@ export type StageTheme =
   | 'labyrinth'
   | 'volcano'
   | 'arena'
-  | 'iron_tower';
+  | 'iron_tower'
+  | 'yutian_village'
+  | 'slime_marsh'
+  | 'vault'
+  | 'moonlight'
+  | 'sakura'
+  | 'core'
+  | 'void';
 
 export type SkillEffectType =
   | 'aoe_blast'
@@ -50,7 +75,12 @@ export type SkillEffectType =
   | 'wave_blast'
   | 'starlight_cleave'
   | 'earthquake'
-  | 'instant_kill_non_boss';
+  | 'instant_kill_non_boss'
+  | 'fast_tank'
+  | 'psychic_wave'
+  | 'roast_chicken_burn'
+  | 'smoke_poison_slow'
+  | 'patrick_power';
 
 export interface HeroSkill {
   id: string;
@@ -98,7 +128,12 @@ export interface HeroVisualConfig {
     | 'wave_gauntlet'
     | 'sword_shield'
     | 'earth_staff'
-    | 'magic_orb';
+    | 'magic_orb'
+    | 'gloves'
+    | 'fox_orb'
+    | 'roast_chicken'
+    | 'smoke_gun'
+    | 'star_hammer';
   headgear:
     | 'visor'
     | 'hood'
@@ -115,7 +150,12 @@ export interface HeroVisualConfig {
     | 'crest'
     | 'glasses_pink_blue'
     | 'deity_crown'
-    | 'wizard_hat';
+    | 'wizard_hat'
+    | 'suiyue_band'
+    | 'fox_ears'
+    | 'chef_hat'
+    | 'gas_mask'
+    | 'none';
   cloak: boolean;
 }
 
@@ -135,6 +175,8 @@ export interface HeroDef {
   initialUnlocked: boolean;
   unlockCostGold: number;
   unlockShards: number;
+  tacticalTags: string[];
+  canUpgrade?: boolean;
   baseStats: HeroBaseStats;
   skills: HeroSkill[];
   visual: HeroVisualConfig;
@@ -180,7 +222,28 @@ export type EnemyArchetype =
   | 'lizard_intern'
   | 'signal_walker_5g'
   | 'freemason_scarecrow'
-  | 'boss_attacking_british_guy';
+  | 'boss_attacking_british_guy'
+  | 'freemason_turtle'
+  | 'freemason_filth'
+  | 'cross_thomas'
+  | 'boss_angel_eye'
+  | 'yeti'
+  | 'freemason_villager'
+  | 'freemason_pigman'
+  | 'nanliang_lew'
+  | 'monkey'
+  | 'boss_blood_moon'
+  | 'freemason_snake'
+  | 'freemason_otter'
+  | 'volcanic_ash'
+  | 'freemason_bell'
+  | 'boss_dark_leina'
+  | 'freemason_eraser'
+  | 'frank_watermelon'
+  | 'boss_forest_deer'
+  | 'boss_freemason_god'
+  | 'boss_black_hole'
+  | 'sacred_deer_tree';
 
 export interface EnemyDef {
   id: string;
@@ -190,7 +253,7 @@ export interface EnemyDef {
   archetype: EnemyArchetype;
   roleLabel: string;
   firstAppearance: string;
-  continent: ContinentId | 'all';
+  continent: ContinentId | 'all' | 'special';
   hp: number;
   atk: number;
   def: number;
@@ -250,14 +313,16 @@ export interface StageDef {
   id: string;
   regionId: string;
   order: number;
-  continent: ContinentId;
+  continent: ContinentId | 'special';
   regionName: string;
   placeName: string;
   name: string;
   subtitle: string;
   stageType: StageType;
   theme: StageTheme;
-  difficulty: number; // 1-17
+  difficulty: number; // 1-50+
+  difficultyLabel?: '簡單' | '普通' | '困難' | '中' | '中上' | '上';
+  vaultDifficulty?: VaultDifficulty;
   recommendedPower: number;
   enemyBaseHp: number;
   playerBaseHpBonus: number;
@@ -266,6 +331,9 @@ export interface StageDef {
   isRegionBossStage: boolean;
   isContinentBossStage?: boolean;
   bossRewardMultiplier?: number;
+  bannedHeroIds?: string[];
+  requiredHeroIds?: string[];
+  isInfiniteMode?: boolean;
   waves: WaveEntry[];
   firstClearReward: StageReward;
   repeatReward: StageReward;
@@ -273,7 +341,7 @@ export interface StageDef {
 
 export interface ContinentDef {
   id: ContinentId;
-  chapter: 1 | 2;
+  chapter: 1 | 2 | 3;
   name: string;
   campaignLabel: string;
   subtitle: string;
@@ -330,7 +398,7 @@ export interface PlayerResources {
 export interface GameSettings {
   bgmEnabled: boolean;
   sfxEnabled: boolean;
-  defaultSpeed: 1 | 2;
+  defaultSpeed: BattleSpeed;
   debugMode: boolean;
 }
 
@@ -355,6 +423,35 @@ export interface SaveData {
   nanpingUnlocked: boolean;
   yuannanUnlocked: boolean;
   jiuhuUnlocked: boolean;
+  yutianUnlocked: boolean;
+  suiyueUnlocked: boolean;
+  sakuragaokaUnlocked: boolean;
+  tanbetsuUnlocked: boolean;
+  yakaUnlocked: boolean;
+  evilRoomUnlocked?: boolean;
+  gameCompleted?: boolean;
+  trueInfiniteUnlocked?: boolean;
+  goldenFramesUnlocked?: boolean;
+  titles?: string[];
+  activeTitle?: string;
+  trueInfiniteBestWave?: number;
+  trueInfiniteBestTimeSec?: number;
+  seenEnemies: string[];
+  dailyFarm: {
+    date: string;
+    count: number;
+  };
+  dailyVault: {
+    date: string;
+    easy: boolean;
+    normal: boolean;
+    hard: boolean;
+  };
+  unlockedSpeeds: {
+    x2: boolean;
+    x3: boolean;
+    x4: boolean;
+  };
   potions: Record<PotionId, number>;
   chapter1EpilogueSeen?: boolean;
   storyProgress: number;
@@ -380,10 +477,16 @@ export interface SaveSlotSummary {
   nanpingUnlocked?: boolean;
   yuannanUnlocked?: boolean;
   jiuhuUnlocked?: boolean;
+  yutianUnlocked?: boolean;
+  suiyueUnlocked?: boolean;
+  sakuragaokaUnlocked?: boolean;
+  tanbetsuUnlocked?: boolean;
+  yakaUnlocked?: boolean;
+  gameCompleted?: boolean;
   updatedAt: number;
 }
 
-export type AppPhase = 'title' | 'onboarding' | 'hub' | 'battle';
+export type AppPhase = 'title' | 'onboarding' | 'chapter_select' | 'hub' | 'battle';
 
 export type HubTab =
   | 'home'
@@ -417,6 +520,21 @@ export interface BattleSnapshot {
   bossPhase?: number;
   bossShieldActive?: boolean;
   bossInvincibleActive?: boolean;
+  bossFlyingActive?: boolean;
+  bossAbsorbShieldActive?: boolean;
+  bossWindupLabel?: string;
+  bossWindupProgress?: number;
+  bossBarSegments?: number;
+  bossBarLayerIndex?: number;
+  bossDialogue?: { speaker: string; text: string; key: number };
+  bossDeathCountdownSec?: number;
+  deployCostMultiplier?: number;
+  shuffledSlotOrder?: number[];
+  lockedSlotIndices?: number[];
+  p3ResonanceActive?: boolean;
+  sporeStormActive?: boolean;
+  infiniteWave?: number;
+  angelPopupTriggerId?: number;
   enemiesDefeated: number;
   unitsDeployed: string[];
   activePotions?: PotionId[];
@@ -434,9 +552,21 @@ export interface LiberationEventPayload {
   nanpingJustUnlocked: boolean;
   yuannanJustUnlocked: boolean;
   jiuhuJustUnlocked: boolean;
+  yutianJustUnlocked?: boolean;
+  suiyueJustUnlocked?: boolean;
+  sakuragaokaJustUnlocked?: boolean;
+  tanbetsuJustUnlocked?: boolean;
+  yakaJustUnlocked?: boolean;
   chapter1Completed?: boolean;
+  evilRoomJustUnlocked?: boolean;
+  gameCompletedJustNow?: boolean;
+  goldenFramesJustUnlocked?: boolean;
+  trueInfiniteJustUnlocked?: boolean;
+  titleAwarded?: string;
   teamCapacityExpandedTo?: number;
   levelCapExpandedTo?: number;
+  energyCapExpandedTo?: number;
+  potionsGrantedEach?: number;
   recruitedHeroId?: string;
   recruitedHeroIds?: string[];
 }
