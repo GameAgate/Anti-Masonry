@@ -1,0 +1,6 @@
+{
+  "name": "斯和物語：王國遠征",
+  "description": "2D 橫向即時策略塔防 RPG — 帶領正義軍團橫跨第一章五大陸與第二章原南府的奇幻遠征。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
